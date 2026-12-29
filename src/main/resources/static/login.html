@@ -70,6 +70,8 @@
         try {
             const res = await axios.post('/login', { username, password });
             if (res.data.code === 200) {
+                const username = res.data.data && res.data.data.username ? res.data.data.username : '';
+                sessionStorage.setItem('welcome', username ? '欢迎您，' + username : '欢迎您');
                 location.href = '/index.html';
             } else {
                 error.textContent = res.data.msg;

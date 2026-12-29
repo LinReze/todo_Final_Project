@@ -263,7 +263,7 @@ p.cover-date {
       <td>
         <p class="ab-title">摘要</p>
         <p class="p">这是一个用 Spring Boot + MyBatis-Plus + MySQL 做的个人待办事项管理小系统。用户可以注册、登录，登录后在页面上添加任务、修改状态、删除任务，也可以给任务分类、按状态和分类筛选，顶部会显示任务总数和完成率。</p>
-        <p class="p">前端是三个静态 HTML 页面，用 Axios 调后端接口；后端按 Controller、Service、Mapper 分层，登录状态用 Session 保存。项目代码在 IdeaProjects/todo 目录下，演示账号是 admin / 123456。</p>
+        <p class="p">前端是三个静态 HTML 页面，用 Axios 调后端接口；后端按 Controller、Service、Mapper 分层，登录状态用 Session 保存。项目代码在 IdeaProjects/todo 目录下，也上传到了 GitHub：https://github.com/LinReze/todo_Final_Project ，演示账号是 admin / 123456。</p>
       </td>
     </tr>
   </tbody>
@@ -603,6 +603,7 @@ CREATE TABLE `category` (
   KEY `idx_category_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
 <p class="p">用 IDEA 打开项目，把 <code class="ic">application.yml</code> 里的数据库账号密码改成自己的，运行 <code class="ic">TodoApplication</code>，控制台出现 Started TodoApplication 就算启动成功。浏览器打开 <code class="ic">http://localhost:8080/login.html</code>，用 admin / 123456 登录，或者点“注册用户”新建一个账号。</p>
+<p class="p">项目源码仓库地址：<code class="ic">https://github.com/LinReze/todo_Final_Project</code>，可以用 git clone 拉到本地，或直接在网页上查看代码和提交记录。</p>
 
 </section>
 </body>
