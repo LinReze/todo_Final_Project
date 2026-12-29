@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的待办</title>
+    <script src="https://unpkg.com/axios@1.6.8/dist/axios.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh; background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            padding: 40px 16px; color: #1e293b;
+        }
+        .app { max-width: 620px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+        .header h1 { font-size: 24px; }
+        .header .welcome { font-size: 13px; color: #64748b; margin-top: 4px; }
+        .logout { border: 1px solid #e2e8f0; background: #fff; color: #475569; padding: 8px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+        .logout:hover { background: #f8fafc; }
+        .panel { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(30, 64, 175, .10); }
+        .stats { margin-bottom: 18px; }
+        .stats .text { display: flex; justify-content: space-between; font-size: 13px; color: #64748b; margin-bottom: 8px; }
+        .stats .text b { color: #4f46e5; }
+        .bar { height: 8px; background: #eef2ff; border-radius: 99px; overflow: hidden; }
+        .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6366f1, #22c55e); border-radius: 99px; transition: width .3s; }
+        .section-title { font-size: 13px; color: #64748b; margin: 18px 0 8px; }
+        .cat-manage { border-top: 1px solid #f1f5f9; padding-top: 6px; }
+        .cat-form { display: flex; gap: 8px; }
+        .cat-form input { flex: 1; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; outline: none; }
+        .cat-form input:focus { border-color: #6366f1; }
+        .cat-form button { padding: 0 14px; border: none; border-radius: 8px; background: #eef2ff; color: #4f46e5; font-size: 13px; cursor: pointer; }
+        .cat-form button:hover { background: #e0e7ff; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: #f1f5f9; border-radius: 99px; font-size: 12px; color: #475569; }
+        .chip button { border: none; background: none; color: #94a3b8; cursor: pointer; font-size: 13px; line-height: 1; }
+        .chip button:hover { color: #ef4444; }
+        .chip-empty { font-size: 12px; color: #94a3b8; }
+        .add { display: flex; gap: 8px; margin: 18px 0 12px; }
+        .add input { flex: 1; padding: 11px 12px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; outline: none; }
+        .add select { padding: 0 8px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 13px; color: #475569; background: #fff; outline: none; }
+        .add input:focus, .add select:focus { border-color: #6366f1; }
+        .add button { padding: 0 18px; border: none; border-radius: 10px; background: #4f46e5; color: #fff; font-size: 14px; cursor: pointer; }
+        .add button:hover { background: #4338ca; }
+        .filters { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .tabs { display: flex; gap: 8px; }
+        .tabs span { padding: 5px 12px; border-radius: 99px; font-size: 13px; color: #64748b; background: #f1f5f9; cursor: pointer; user-select: none; }
+        .tabs span.active { background: #4f46e5; color: #fff; }
+        .filters select { padding: 5px 8px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; color: #475569; outline: none; background: #fff; }
+        .list { list-style: none; margin-top: 6px; }
+        .list li { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid #f1f5f9; }
+        .list li:last-child { border-bottom: none; }
+        .list input[type="checkbox"] { width: 17px; height: 17px; accent-color: #22c55e; cursor: pointer; }
+        .list .title { flex: 1; font-size: 14px; word-break: break-all; }
+        .list li.done .title { color: #94a3b8; text-decoration: line-through; }
+        .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #eef2ff; color: #4f46e5; white-space: nowrap; }
+        .badge.none { background: #f1f5f9; color: #94a3b8; }
+        .list .time { font-size: 12px; color: #cbd5e1; white-space: nowrap; }
+        .list .del { border: none; background: none; color: #cbd5e1; cursor: pointer; font-size: 13px; }
+        .list .del:hover { color: #ef4444; }
+        .empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 26px 0; }
+        .tip { margin-top: 12px; font-size: 13px; color: #dc2626; min-height: 18px; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <div>
+            <h1>我的待办</h1>
+            <div class="welcome" id="welcome">欢迎您</div>
+        </div>
+        <button class="logout" id="btnLogout">退出登录</button>
+    </div>
+
+    <div class="panel">
+        <div class="stats">
+            <div class="text">
+                <span>已完成 <b id="doneCount">0</b> / 共 <b id="totalCount">0</b> 项</span>
+                <span>完成率 <b id="rate">0%</b></span>
+            </div>
+            <div class="bar"><i id="bar"></i></div>
+        </div>
+
+        <div class="cat-manage">
+            <div class="section-title">分类管理</div>
+            <div class="cat-form">
+                <input id="catName" type="text" placeholder="新分类名，比如：学习" maxlength="20">
+                <button id="btnAddCat">添加分类</button>
+            </div>
+            <div class="chips" id="catList"></div>
+        </div>
+
+        <div class="add">
+            <input id="title" type="text" placeholder="写一条新任务，回车添加" maxlength="100">
+            <select id="catSelect"></select>
+            <button id="btnAdd">添加</button>
+        </div>
+
+        <div class="filters">
+            <div class="tabs">
+                <span class="active" data-status="all">全部</span>
+                <span data-status="0">未完成</span>
+                <span data-status="1">已完成</span>
+            </div>
+            <select id="filterCat"></select>
+        </div>
+
+        <ul class="list" id="list"></ul>
+        <p class="tip" id="tip"></p>
+    </div>
+</div>
+
+<script>
+    let todos = [];
+    let categories = [];
+    let currentStatus = 'all';
+    let currentCategory = 'all';
+
+    axios.interceptors.response.use(res => {
+        if (res.data && res.data.code === 400 && res.data.msg && res.data.msg.includes('请先登录')) {
+            location.href = '/login.html';
+        }
+        return res;
+    });
+
+    document.getElementById('welcome').textContent = sessionStorage.getItem('welcome') || '欢迎您';
+
+    async function load() {
+        const todoRes = await axios.get('/todos');
+        const catRes = await axios.get('/categories');
+        todos = todoRes.data.data || [];
+        categories = catRes.data.data || [];
+        renderCategoryUi();
+        render();
+    }
+
+    function renderCategoryUi() {
+        const catList = document.getElementById('catList');
+        if (categories.length === 0) {
+            catList.innerHTML = '<span class="chip-empty">还没有分类</span>';
+        } else {
+            catList.innerHTML = categories.map(c => `
+        <span class="chip">${escapeHtml(c.name)}
+          <button onclick="removeCategory(${c.id})">×</button>
+        </span>`).join('');
+        }
+
+        const catSelect = document.getElementById('catSelect');
+        const filterCat = document.getElementById('filterCat');
+
+        catSelect.innerHTML = '<option value="">未分类</option>' +
+            categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+        filterCat.innerHTML = '<option value="all">全部分类</option><option value="none">未分类</option>' +
+            categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+        filterCat.value = currentCategory;
+    }
+
+    function render() {
+        const total = todos.length;
+        const done = todos.filter(t => t.status === 1).length;
+        const rate = total === 0 ? 0 : Math.round(done * 100 / total);
+
+        document.getElementById('totalCount').textContent = total;
+        document.getElementById('doneCount').textContent = done;
+        document.getElementById('rate').textContent = rate + '%';
+        document.getElementById('bar').style.width = rate + '%';
+
+        const shown = todos.filter(t => {
+            const okStatus = currentStatus === 'all' || t.status === Number(currentStatus);
+            let okCat = true;
+            if (currentCategory === 'none') okCat = t.categoryId == null;
+            else if (currentCategory !== 'all') okCat = t.categoryId === Number(currentCategory);
+            return okStatus && okCat;
+        });
+
+        const list = document.getElementById('list');
+        if (shown.length === 0) {
+            list.innerHTML = '<li class="empty">这里还没有任务</li>';
+            return;
+        }
+
+        list.innerHTML = shown.map(t => {
+            const cat = categories.find(c => c.id === t.categoryId);
+            const badge = cat
+                ? `<span class="badge">${escapeHtml(cat.name)}</span>`
+                : '<span class="badge none">未分类</span>';
+            return `
+      <li class="${t.status === 1 ? 'done' : ''}">
+        <input type="checkbox" ${t.status === 1 ? 'checked' : ''}
+               onchange="toggle(${t.id}, this.checked)">
+        <span class="title">${escapeHtml(t.title)}</span>
+        ${badge}
+        <span class="time">${t.createTime || ''}</span>
+        <button class="del" onclick="remove(${t.id})">删除</button>
+      </li>`;
+        }).join('');
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    async function add() {
+        const input = document.getElementById('title');
+        const title = input.value.trim();
+        const tip = document.getElementById('tip');
+        tip.textContent = '';
+        if (!title) { tip.textContent = '任务内容不能为空'; return; }
+
+        const sel = document.getElementById('catSelect');
+        const categoryId = sel.value ? Number(sel.value) : null;
+
+        const res = await axios.post('/todo', { title, categoryId });
+        if (res.data.code === 200) {
+            input.value = '';
+            load();
+        } else {
+            tip.textContent = res.data.msg;
+        }
+    }
+
+    async function addCategory() {
+        const input = document.getElementById('catName');
+        const name = input.value.trim();
+        const tip = document.getElementById('tip');
+        tip.textContent = '';
+        if (!name) { tip.textContent = '分类名称不能为空'; return; }
+
+        const res = await axios.post('/category', { name });
+        if (res.data.code === 200) {
+            input.value = '';
+            load();
+        } else {
+            tip.textContent = res.data.msg;
+        }
+    }
+
+    async function removeCategory(id) {
+        const cat = categories.find(c => c.id === id);
+        const name = cat ? cat.name : '该分类';
+        if (!confirm(`删除分类「${name}」？这个分类下的任务会变成未分类`)) return;
+        const res = await axios.delete('/category/' + id);
+        if (res.data.code === 200) {
+            if (currentCategory === String(id)) currentCategory = 'all';
+            load();
+        } else {
+            document.getElementById('tip').textContent = res.data.msg;
+        }
+    }
+
+    async function toggle(id, checked) {
+        await axios.put('/todo', { id, status: checked ? 1 : 0 });
+        load();
+    }
+
+    async function remove(id) {
+        if (!confirm('确定删除这条任务吗？')) return;
+        await axios.delete('/todo/' + id);
+        load();
+    }
+
+    document.getElementById('btnAdd').addEventListener('click', add);
+    document.getElementById('title').addEventListener('keydown', e => {
+        if (e.key === 'Enter') add();
+    });
+    document.getElementById('btnAddCat').addEventListener('click', addCategory);
+    document.getElementById('catName').addEventListener('keydown', e => {
+        if (e.key === 'Enter') addCategory();
+    });
+
+    document.querySelectorAll('.tabs span').forEach(el => {
+        el.addEventListener('click', () => {
+            document.querySelectorAll('.tabs span').forEach(x => x.classList.remove('active'));
+            el.classList.add('active');
+            currentStatus = el.dataset.status;
+            render();
+        });
+    });
+
+    document.getElementById('filterCat').addEventListener('change', e => {
+        currentCategory = e.target.value;
+        render();
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+        await axios.post('/logout');
+        sessionStorage.removeItem('welcome');
+        location.href = '/login.html';
+    });
+
+    load();
+</script>
+</body>
+</html>

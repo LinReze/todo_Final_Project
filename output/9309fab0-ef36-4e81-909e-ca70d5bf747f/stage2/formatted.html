@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="docx-page-size" content="A4">
+<title>个人待办事项管理系统项目报告</title>
+<style>
+:root {
+  --ff-body: "宋体", "SimSun", "Microsoft YaHei", serif;
+  --ff-heading: "黑体", "SimHei", "Microsoft YaHei", sans-serif;
+  --ff-mono: "Consolas", "Menlo", "Courier New", monospace;
+  --fs-body: 12pt;
+  --fs-small: 10.5pt;
+  --fs-table: 10.5pt;
+  --fs-code: 9.5pt;
+  --fs-h1: 16pt;
+  --fs-h2: 13pt;
+  --fs-cover-title: 24pt;
+  --fs-cover-sub: 14pt;
+  --lh-body: 1.75;
+  --lh-heading: 1.4;
+  --lh-code: 1.45;
+  --color-primary: #2F4F7F;
+  --color-accent: #0B7285;
+  --color-text: #1f2937;
+  --color-muted: #5b6472;
+  --color-border: #cfd6df;
+  --color-bg: #f4f6f9;
+  --color-code-bg: #f6f8fa;
+  --color-code-border: #d8dee6;
+  --spacing-paragraph: 4pt;
+  --spacing-section: 16pt;
+  --spacing-block: 7pt;
+  --cover-top: 5.5cm;
+  --page-content-width: 15.6cm;
+}
+@page {
+  margin: 2.4cm 2.1cm 2.1cm 2.1cm;
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  margin: 2.4cm 2.1cm 2.1cm 2.1cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+}
+p.p {
+  margin: 0 0 var(--spacing-paragraph) 0;
+  text-indent: 2em;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+}
+h1.h1c {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: bold;
+  color: var(--color-primary);
+  line-height: var(--lh-heading);
+  text-align: left;
+  margin: var(--spacing-section) 0 var(--spacing-block) 0;
+  padding-bottom: 2pt;
+  border-bottom: 0.75pt solid var(--color-border);
+}
+h2.h2c {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: bold;
+  color: var(--color-text);
+  line-height: var(--lh-heading);
+  text-align: left;
+  margin: 12pt 0 5pt 0;
+}
+ul.list, ol.list { margin: 0 0 var(--spacing-paragraph) 0; }
+ul.list li, ol.list li {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+  margin-bottom: 1pt;
+}
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3pt 0 8pt 0;
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+  line-height: 1.45;
+}
+table.tbl caption {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: left;
+  margin-bottom: 2pt;
+}
+table.tbl th {
+  background: var(--color-bg);
+  border: 0.5pt solid var(--color-border);
+  padding: 4pt 6pt;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-table);
+  font-weight: bold;
+  color: var(--color-text);
+  text-align: left;
+  vertical-align: top;
+}
+table.tbl td {
+  border: 0.5pt solid var(--color-border);
+  padding: 4pt 6pt;
+  font-family: var(--ff-body);
+  font-size: var(--fs-table);
+  color: var(--color-text);
+  text-align: left;
+  vertical-align: top;
+}
+pre.code {
+  background: var(--color-code-bg);
+  border: 0.5pt solid var(--color-code-border);
+  border-left: 2pt solid var(--color-accent);
+  padding: 5pt 8pt;
+  margin: 3pt 0 8pt 0;
+  white-space: pre-wrap;
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+  line-height: var(--lh-code);
+  color: var(--color-text);
+  text-align: left;
+}
+pre.code code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-code);
+}
+code.ic {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  color: var(--color-accent);
+}
+p.note {
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 2pt 0 9pt 0;
+}
+table.abstract {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2pt 0 10pt 0;
+  background: var(--color-bg);
+  border: 0.5pt solid var(--color-border);
+}
+table.abstract td {
+  padding: 8pt 11pt;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-align: justify;
+}
+p.ab-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-body);
+  font-weight: bold;
+  color: var(--color-primary);
+  text-indent: 0;
+  text-align: left;
+  margin: 0 0 3pt 0;
+}
+p.cover-course {
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin-top: var(--cover-top);
+  margin-bottom: 20pt;
+}
+p.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: bold;
+  color: var(--color-primary);
+  text-align: center;
+  text-indent: 0;
+  line-height: 1.4;
+  margin: 0 0 6pt 0;
+}
+p.cover-sub {
+  font-family: var(--ff-body);
+  font-size: var(--fs-cover-sub);
+  color: var(--color-text);
+  text-align: center;
+  text-indent: 0;
+  margin: 0 0 70pt 0;
+}
+table.cover-info {
+  margin-left: auto;
+  margin-right: auto;
+  border-collapse: collapse;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 2;
+}
+table.cover-info td {
+  padding: 2pt 6pt;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-text);
+  text-align: left;
+}
+table.cover-info td.ci-k {
+  font-family: var(--ff-body);
+  color: var(--color-muted);
+  text-align: right;
+}
+p.cover-date {
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin-top: 80pt;
+}
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-course">《Java 开发综合实战》期末考核</p>
+  <p class="cover-title">个人待办事项管理系统</p>
+  <p class="cover-sub">项目报告</p>
+  <table class="cover-info">
+    <tbody>
+      <tr><td class="ci-k">姓　　名：</td><td>曾瀚宁</td></tr>
+      <tr><td class="ci-k">学　　号：</td><td>【待填：学号】</td></tr>
+      <tr><td class="ci-k">班　　级：</td><td>【待填：班级】</td></tr>
+      <tr><td class="ci-k">指导教师：</td><td>【待填：指导教师】</td></tr>
+    </tbody>
+  </table>
+  <p class="cover-date">2026 年 12 月 29 日</p>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<table class="abstract">
+  <tbody>
+    <tr>
+      <td>
+        <p class="ab-title">摘要</p>
+        <p class="p">这是一个用 Spring Boot + MyBatis-Plus + MySQL 做的个人待办事项管理小系统。用户可以注册、登录，登录后在页面上添加任务、修改状态、删除任务，也可以给任务分类、按状态和分类筛选，顶部会显示任务总数和完成率。</p>
+        <p class="p">前端是三个静态 HTML 页面，用 Axios 调后端接口；后端按 Controller、Service、Mapper 分层，登录状态用 Session 保存。项目代码在 IdeaProjects/todo 目录下，演示账号是 admin / 123456。</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<h1 class="h1c" id="section-1">1 项目简介</h1>
+<p class="p">平时学习、做事经常要记一些待办，用纸笔或手机备忘录记的问题是不太好按“做完了没有”来查看，也没办法分类统计。所以这次选了一个自己平时用得上的题目，做一个简单的网页版待办管理：一个账号管理自己的任务，别人看不到也改不了。</p>
+
+<h2 class="h2c" id="s1-1">1.1 主要功能</h2>
+<table class="tbl">
+  <caption>表 1-1 功能列表</caption>
+  <thead>
+    <tr><th>功能</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>用户注册</td><td>填写用户名和密码注册新账号，用户名不能重复</td></tr>
+    <tr><td>登录 / 退出</td><td>校验用户名密码，登录后进入任务列表；退出后回到登录页</td></tr>
+    <tr><td>任务管理</td><td>新增任务、修改标题、勾选完成或取消、删除任务</td></tr>
+    <tr><td>筛选与统计</td><td>按“全部 / 未完成 / 已完成”和分类筛选，显示完成数和完成率</td></tr>
+    <tr><td>任务分类</td><td>新增、删除自己的分类，任务可以选一个分类，也可以不选</td></tr>
+    <tr><td>登录校验</td><td>没登录直接访问任务或分类接口时，返回“请先登录”</td></tr>
+    <tr><td>数据隔离</td><td>每个用户只能看到和操作自己的任务与分类</td></tr>
+  </tbody>
+</table>
+
+<h2 class="h2c" id="s1-2">1.2 使用场景</h2>
+<p class="p">用户第一次使用，先打开注册页注册一个账号，然后回到登录页登录，进入任务列表。在输入框里写一条任务（比如“复习 Java”），下拉框选一个分类，回车或点“添加”即可新增。做完了就勾选前面的复选框，标题会变灰并加上删除线，页面顶部的完成率和进度条也跟着变化。</p>
+<p class="p">任务多了以后，可以点“未完成 / 已完成”切换查看，也可以在下拉框里只看某个分类。不想要的任务点“删除”，确认后消失。需要换账号或不用了，点右上角“退出登录”回到登录页。</p>
+
+<h1 class="h1c" id="section-2">2 技术方案</h1>
+
+<h2 class="h2c" id="s2-1">2.1 技术栈</h2>
+<table class="tbl">
+  <caption>表 2-1 使用的技术和版本</caption>
+  <thead>
+    <tr><th>部分</th><th>技术 / 版本</th><th>用在哪</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>运行环境</td><td>JDK 21</td><td>编译运行后端</td></tr>
+    <tr><td>后端框架</td><td>Spring Boot 2.7.18</td><td>Web 接口、依赖管理、内置 Tomcat</td></tr>
+    <tr><td>持久层</td><td>MyBatis-Plus 3.5.5</td><td>单表增删改查、条件查询</td></tr>
+    <tr><td>数据库</td><td>MySQL 9（库名 todo_db）</td><td>存储用户、任务、分类</td></tr>
+    <tr><td>前端</td><td>HTML + CSS + JS + Axios 1.6.8</td><td>三个静态页面，调后端接口</td></tr>
+  </tbody>
+</table>
+
+<h2 class="h2c" id="s2-2">2.2 MyBatis-Plus 的用法</h2>
+<p class="p">数据库相关的代码放在 entity 和 mapper 两个包里。pom.xml 里引了 mybatis-plus-boot-starter 3.5.5，实体类用两个注解说明和表的对应关系：<code class="ic">@TableName</code> 指定表名，<code class="ic">@TableId(type = IdType.AUTO)</code> 指定主键自增。userId、createTime 这样的驼峰字段会自动对应表里的 user_id、create_time，不用逐个写映射。</p>
+<pre class="code" data-lang="java"><code>@Data
+@TableName("todo")
+public class Todo {
+    @TableId(type = IdType.AUTO)
+    private Integer id;
+    private Integer userId;
+    private String title;
+    private Integer status;
+    private Integer categoryId;
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime createTime;
+}
+
+@Mapper
+public interface TodoMapper extends BaseMapper&lt;Todo&gt; {
+}</code></pre>
+<p class="p">Mapper 接口继承 BaseMapper 之后，selectById、selectList、selectCount、insert、updateById、deleteById 这些方法直接就能用，所以项目里没有手写 SQL，也没有 mapper 的 XML 文件。需要带条件的时候用 QueryWrapper 或 UpdateWrapper 拼，比如登录时查一条用户、删分类前把该分类下的任务批量置空：</p>
+<pre class="code" data-lang="java"><code>QueryWrapper&lt;User&gt; wrapper = new QueryWrapper&lt;&gt;();
+wrapper.eq("username", username).eq("password", password);
+User loginUser = userMapper.selectOne(wrapper);
+
+UpdateWrapper&lt;Todo&gt; update = new UpdateWrapper&lt;&gt;();
+update.eq("user_id", userId).eq("category_id", id).set("category_id", null);
+todoMapper.update(null, update);</code></pre>
+
+<h2 class="h2c" id="s2-3">2.3 系统结构</h2>
+<p class="p">页面上所有的操作都通过 Axios 发请求到后端。请求先经过登录拦截器，没登录的直接返回失败；已登录的进入 Controller，Controller 接收参数、调用 Service，Service 里写业务规则并调用 Mapper 读写数据库，最后把结果包装成统一的 JSON 返回。各层代码大致如下分布：</p>
+<pre class="code" data-lang="text"><code>src/main/java/com/example/todo
+├── TodoApplication.java      启动类
+├── common/Result.java        统一返回结构 code / msg / data
+├── config/                   LoginInterceptor、WebConfig
+├── controller/               LoginController、TodoController、CategoryController
+├── service/                  UserService、TodoService、CategoryService
+├── entity/                   User、Todo、Category
+└── mapper/                   User、Todo、Category 三个 Mapper
+src/main/resources/static     login.html、register.html、index.html</code></pre>
+
+<h2 class="h2c" id="s2-4">2.4 简单说明</h2>
+<ul class="list">
+  <li>登录状态用 Session 保存：登录成功后把用户对象放进 Session，浏览器靠一个 Cookie 记住会话；没有用 JWT。</li>
+  <li>所有接口返回同一个格式：<code class="ic">code</code> 为 200 表示成功，400 表示失败，<code class="ic">msg</code> 放提示信息，<code class="ic">data</code> 放数据。</li>
+  <li>前端页面直接放在 Spring Boot 的 static 目录下，和后端同一个端口访问，所以不存在跨域问题。</li>
+</ul>
+
+<h1 class="h1c" id="section-3">3 数据库设计</h1>
+
+<h2 class="h2c" id="s3-1">3.1 表之间的关系</h2>
+<p class="p">系统一共三张表：<code class="ic">user</code>（用户）、<code class="ic">todo</code>（任务）、<code class="ic">category</code>（分类）。一个用户可以有多条任务和多个分类；一条任务可以属于某个分类，也可以不属于任何分类（<code class="ic">category_id</code> 为空，页面显示“未分类”）。</p>
+
+<div data-flowchart data-width="620" data-height="280">
+  <div data-node="u" data-shape="rect" data-x="40" data-y="100" data-w="150" data-h="54">user 用户表</div>
+  <div data-node="t" data-shape="rect" data-x="430" data-y="30" data-w="150" data-h="54">todo 任务表</div>
+  <div data-node="c" data-shape="rect" data-x="430" data-y="196" data-w="150" data-h="54">category 分类表</div>
+  <div data-edge data-from="u" data-to="t" data-label="1 : N"></div>
+  <div data-edge data-from="u" data-to="c" data-label="1 : N"></div>
+  <div data-edge data-from="c" data-to="t" data-label="1 : N"></div>
+</div>
+<p class="note">图 1 三张表的关系（user 一对多 todo、user 一对多 category、category 一对多 todo）</p>
+
+<h2 class="h2c" id="s3-2">3.2 表结构</h2>
+<table class="tbl">
+  <caption>表 3-1 user 用户表</caption>
+  <thead>
+    <tr><th>字段</th><th>类型</th><th>约束</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>id</td><td>int</td><td>主键，自增</td><td>用户 id</td></tr>
+    <tr><td>username</td><td>varchar(50)</td><td>非空，唯一索引</td><td>用户名，不能重复</td></tr>
+    <tr><td>password</td><td>varchar(100)</td><td>非空</td><td>密码</td></tr>
+  </tbody>
+</table>
+<table class="tbl">
+  <caption>表 3-2 todo 任务表</caption>
+  <thead>
+    <tr><th>字段</th><th>类型</th><th>约束</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>id</td><td>int</td><td>主键，自增</td><td>任务 id</td></tr>
+    <tr><td>user_id</td><td>int</td><td>非空，普通索引</td><td>任务属于哪个用户</td></tr>
+    <tr><td>title</td><td>varchar(255)</td><td>非空</td><td>任务内容</td></tr>
+    <tr><td>status</td><td>tinyint</td><td>非空，默认 0</td><td>0 未完成，1 已完成</td></tr>
+    <tr><td>category_id</td><td>int</td><td>允许空，普通索引</td><td>所属分类，空表示未分类</td></tr>
+    <tr><td>create_time</td><td>datetime</td><td>默认 CURRENT_TIMESTAMP</td><td>创建时间</td></tr>
+  </tbody>
+</table>
+<table class="tbl">
+  <caption>表 3-3 category 分类表</caption>
+  <thead>
+    <tr><th>字段</th><th>类型</th><th>约束</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>id</td><td>int</td><td>主键，自增</td><td>分类 id</td></tr>
+    <tr><td>user_id</td><td>int</td><td>非空，普通索引</td><td>分类属于哪个用户</td></tr>
+    <tr><td>name</td><td>varchar(50)</td><td>非空</td><td>分类名称，同一用户下不能重名</td></tr>
+  </tbody>
+</table>
+
+<h2 class="h2c" id="s3-3">3.3 设计说明</h2>
+<p class="p">三张表之间没有建物理外键，而是用 <code class="ic">user_id</code>、<code class="ic">category_id</code> 关联，相关的一致性在业务层处理。给 <code class="ic">user_id</code> 建普通索引，是因为查询任务和分类时都带了“等于当前用户”的条件；<code class="ic">username</code> 建唯一索引，防止注册出同名账号。<code class="ic">create_time</code> 默认设为当前时间，新增任务时 Java 里也会赋值一次，数据库默认值只是兜底。</p>
+
+<h1 class="h1c" id="section-4">4 接口说明</h1>
+<p class="p">接口都使用 JSON 交互，请求头带 <code class="ic">Content-Type: application/json</code>。返回统一为 <code class="ic">{"code":200 或 400, "msg":"提示", "data":数据}</code>。其中“需要登录”的接口由拦截器检查 Session，没登录会直接返回 <code class="ic">{"code":400,"msg":"请先登录！","data":null}</code>。</p>
+
+<table class="tbl">
+  <caption>表 4-1 接口列表</caption>
+  <thead>
+    <tr><th>方法</th><th>地址</th><th>说明</th><th>需要登录</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>POST</td><td>/register</td><td>注册</td><td>否</td></tr>
+    <tr><td>POST</td><td>/login</td><td>登录</td><td>否</td></tr>
+    <tr><td>POST</td><td>/logout</td><td>退出登录</td><td>否</td></tr>
+    <tr><td>GET</td><td>/todos</td><td>查询任务，可带 status、categoryId 参数</td><td>是</td></tr>
+    <tr><td>POST</td><td>/todo</td><td>新增任务</td><td>是</td></tr>
+    <tr><td>PUT</td><td>/todo</td><td>修改任务标题或状态</td><td>是</td></tr>
+    <tr><td>DELETE</td><td>/todo/{id}</td><td>删除任务</td><td>是</td></tr>
+    <tr><td>GET</td><td>/categories</td><td>查询自己的分类</td><td>是</td></tr>
+    <tr><td>POST</td><td>/category</td><td>新增分类</td><td>是</td></tr>
+    <tr><td>DELETE</td><td>/category/{id}</td><td>删除分类</td><td>是</td></tr>
+  </tbody>
+</table>
+
+<h2 class="h2c" id="s4-1">4.1 用户相关的接口</h2>
+<p class="p">注册要求用户名至少 3 位、密码至少 6 位，用户名重复会返回“用户名已存在”。登录成功后服务端把用户放进 Session，返回时把密码字段置空。退出登录会销毁 Session。</p>
+<pre class="code" data-lang="text"><code>POST /register   {"username":"user2","password":"123456"}
+响应  {"code":200,"msg":"注册成功","data":null}
+重复  {"code":400,"msg":"用户名已存在","data":null}
+
+POST /login      {"username":"admin","password":"123456"}
+响应  {"code":200,"msg":"欢迎您","data":{"id":1,"username":"admin","password":null}}
+错误  {"code":400,"msg":"用户名或密码错误","data":null}
+
+POST /logout
+响应  {"code":200,"msg":"您已退出","data":null}</code></pre>
+
+<h2 class="h2c" id="s4-2">4.2 任务相关的接口</h2>
+<p class="p"><code class="ic">GET /todos</code> 可以带 <code class="ic">status</code>（0 或 1）和 <code class="ic">categoryId</code> 两个参数，不传就查全部。新增任务时 <code class="ic">userId</code> 不用传，后端从 Session 里取；<code class="ic">categoryId</code> 如果传了，会检查这个分类是不是当前用户的。修改接口的 id 必填，title 和 status 传哪个改哪个。</p>
+<pre class="code" data-lang="text"><code>GET /todos
+响应  {"code":200,"msg":"查询成功","data":[
+         {"id":4,"userId":1,"title":"复习 Java","status":0,"categoryId":1,"createTime":"2026-12-29 17:44:27"}]}
+
+POST /todo       {"title":"复习 Java","categoryId":1}
+响应  {"code":200,"msg":"新增成功","data":{"id":4,"userId":1,"title":"复习 Java","status":0,"categoryId":1}}
+
+PUT /todo        {"id":4,"status":1}
+响应  {"code":200,"msg":"修改成功","data":null}
+失败  {"code":400,"msg":"请检查该任务是否存在，或您的权限无法修改","data":null}
+
+DELETE /todo/4
+响应  {"code":200,"msg":"删除成功","data":null}</code></pre>
+
+<h2 class="h2c" id="s4-3">4.3 分类相关的接口</h2>
+<p class="p">分类名不能为空，最长 20 个字，同一个用户下不能重名。删除分类时，这个分类下的任务不会被删掉，而是变成“未分类”。</p>
+<pre class="code" data-lang="text"><code>GET /categories
+响应  {"code":200,"msg":"查询成功","data":[{"id":1,"userId":1,"name":"学习"}]}
+
+POST /category   {"name":"学习"}
+响应  {"code":200,"msg":"新增成功","data":null}
+重名  {"code":400,"msg":"该分类已存在","data":null}
+
+DELETE /category/1
+响应  {"code":200,"msg":"删除成功","data":null}</code></pre>
+
+<h1 class="h1c" id="section-5">5 功能实现</h1>
+<p class="p">表 1-1 里列出的功能都已经实现，对应的代码分别在 LoginController、TodoController、CategoryController 以及它们的 Service 中。下面挑登录、任务、分类三块说一下主要逻辑，前端页面放在最后一小节。</p>
+
+<h2 class="h2c" id="s5-1">5.1 登录和拦截器</h2>
+<p class="p">登录接口先按用户名和密码查 <code class="ic">user</code> 表，查不到就返回“用户名或密码错误”；查到后去掉密码，存到 Session 里：</p>
+<pre class="code" data-lang="java"><code>User loginUser = userService.login(user.getUsername(), user.getPassword());
+if (loginUser == null) {
+    return Result.fail("用户名或密码错误");
+}
+loginUser.setPassword(null);
+session.setAttribute("loginUser", loginUser);
+return Result.success("欢迎您", loginUser);</code></pre>
+<p class="p">拦截器实现 <code class="ic">HandlerInterceptor</code>，在 Controller 之前执行。它取出 Session 看有没有 <code class="ic">loginUser</code>，有就放行，没有就往响应里写一段“请先登录”的 JSON 并返回 false。拦截路径在 WebConfig 里配置为任务和分类的接口。</p>
+<pre class="code" data-lang="java"><code>public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    HttpSession session = request.getSession(false);
+    if (session != null &amp;&amp; session.getAttribute("loginUser") != null) {
+        return true;
+    }
+    response.setContentType("application/json;charset=UTF-8");
+    response.getWriter().write(objectMapper.writeValueAsString(Result.fail("请先登录！")));
+    return false;
+}</code></pre>
+
+<h2 class="h2c" id="s5-2">5.2 任务的增删改查</h2>
+<p class="p">查询任务用 MyBatis-Plus 的 QueryWrapper 拼条件：固定加 <code class="ic">user_id = 当前用户</code>，status 和 categoryId 有值才继续追加，然后按状态升序、创建时间降序排序。这样保证每个人只能查到自己名下的任务。</p>
+<p class="p">修改任务的做法是“先查出来，再改，再存回去”：先按 id 查出原来的任务，如果查不到或者 <code class="ic">userId</code> 不是当前用户，直接返回 false；否则只把请求里传了的字段改到原对象上，最后更新。这样前端只传 status 时就不会把标题冲掉。</p>
+<pre class="code" data-lang="java"><code>public boolean update(Todo todo, Integer userId) {
+    Todo old = todoMapper.selectById(todo.getId());
+    if (old == null || !old.getUserId().equals(userId)) {
+        return false;
+    }
+    if (todo.getTitle() != null &amp;&amp; !todo.getTitle().isBlank()) {
+        old.setTitle(todo.getTitle());
+    }
+    if (todo.getStatus() != null) {
+        old.setStatus(todo.getStatus());
+    }
+    if (todo.getCategoryId() != null) {
+        old.setCategoryId(todo.getCategoryId());
+    }
+    todoMapper.updateById(old);
+    return true;
+}</code></pre>
+<p class="p">删除也是同样的思路：先 <code class="ic">selectById</code> 查到记录并比对 userId，是自己的才调用 <code class="ic">deleteById</code>。新增任务时在 Controller 里直接把 <code class="ic">userId</code> 设成 Session 里的用户 id，状态设为 0，创建时间取当前时间。</p>
+
+<h2 class="h2c" id="s5-3">5.3 分类的删除</h2>
+<p class="p">删除分类之前要先把属于这个分类的任务的 <code class="ic">category_id</code> 改成空，不然这些任务会指向一个已经不存在的分类。这里用 MyBatis-Plus 的 UpdateWrapper 按条件批量更新，再删分类本身：</p>
+<pre class="code" data-lang="java"><code>Category old = categoryMapper.selectById(id);
+if (old == null || !old.getUserId().equals(userId)) {
+    return false;
+}
+UpdateWrapper&lt;Todo&gt; update = new UpdateWrapper&lt;&gt;();
+update.eq("user_id", userId).eq("category_id", id).set("category_id", null);
+todoMapper.update(null, update);
+categoryMapper.deleteById(id);
+return true;</code></pre>
+<p class="p">另外，给任务新增或修改分类时，Controller 里会先调 <code class="ic">categoryService.exists(categoryId, userId)</code> 确认这个分类是当前用户的，不是就返回“分类不存在”，避免通过改参数把任务挂到别人的分类上。</p>
+
+<h2 class="h2c" id="s5-4">5.4 前端页面</h2>
+<p class="p">前端只有三个页面：login.html、register.html、index.html。登录页和注册页都是表单加一个按钮，用 <code class="ic">axios.post('/login', {...})</code> 提交，返回 code 为 200 就跳转，否则把 msg 显示在按钮下面。</p>
+<p class="p">列表页进入时用 Axios 同时获取 <code class="ic">/todos</code> 和 <code class="ic">/categories</code>，把任务和分类存在两个变量里，再用 JS 渲染列表、分类标签和下拉框。任务总数、已完成数和完成率都是根据 <code class="ic">todos</code> 数组直接算的，没有单独写统计接口。勾选复选框时发 PUT 改状态，删除前用 confirm 确认一下，操作完重新拉一次数据刷新页面。如果后端返回的 msg 里带“请先登录”，页面的 Axios 拦截器会直接跳回登录页。</p>
+
+<h1 class="h1c" id="section-6">6 测试结果</h1>
+<p class="p">测试在本机进行：JDK 21、MySQL 9、库名 todo_db，改好 application.yml 的数据库密码后在 IDEA 里启动 TodoApplication。接口用 curl 带 Cookie 测试，页面在浏览器里手工点了一遍。</p>
+
+<table class="tbl">
+  <caption>表 6-1 接口测试情况</caption>
+  <thead>
+    <tr><th>测试内容</th><th>操作</th><th>结果</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>登录成功</td><td>admin / 123456</td><td>返回 code 200，data 里 password 为 null</td></tr>
+    <tr><td>登录失败</td><td>admin / 错误密码</td><td>返回 400“用户名或密码错误”</td></tr>
+    <tr><td>未登录访问</td><td>不带 Cookie 请求 /todos</td><td>返回 400“请先登录！”</td></tr>
+    <tr><td>新增任务</td><td>带分类新增“复习 Java”</td><td>新增成功，status 为 0，categoryId 为 1</td></tr>
+    <tr><td>只改状态</td><td>PUT 传 id 和 status</td><td>修改成功，标题不变，按 status=1 能查到</td></tr>
+    <tr><td>只改标题</td><td>PUT 只传 id 和 title</td><td>修改成功，状态保持为 1</td></tr>
+    <tr><td>删除任务</td><td>DELETE /todo/{id}</td><td>删除成功，再查列表里没有这条</td></tr>
+    <tr><td>分类重名</td><td>连续两次新增“学习”</td><td>第一次成功，第二次返回“该分类已存在”</td></tr>
+    <tr><td>删分类</td><td>删除“学习”分类</td><td>分类删除，原任务还在且 categoryId 变成空</td></tr>
+    <tr><td>注册校验</td><td>user2 注册两次；再试 ab / 123</td><td>成功、用户名已存在、用户名至少 3 位</td></tr>
+    <tr><td>退出登录</td><td>退出后再查 /todos</td><td>退出成功，再查返回“请先登录！”</td></tr>
+  </tbody>
+</table>
+
+<p class="p">页面方面检查了以下内容，结果都正常：错误密码时登录页有红色提示；注册成功后自动跳回登录页，新账号登录看到的是空列表；新增任务、勾选完成、按页签和分类筛选、删除任务都能正确刷新；退出后直接访问 /index.html 会被跳回登录页。另外，修改和删除接口都带了归属判断，代码上看其他用户的操作会被拒绝，不过没有专门写两个账号互相改的界面测试。</p>
+
+<h1 class="h1c" id="section-7">7 不足和改进</h1>
+<p class="p">这个项目功能比较基础，还存在下面几个问题：</p>
+<ul class="list">
+  <li>密码是明文存到 user 表里的，只是为了演示方便，实际项目应该用 MD5 加盐或 BCrypt 处理后再存。</li>
+  <li>没有全局异常处理，如果数据库出错会返回 Spring Boot 默认的错误页面，不是统一的 Result 格式。</li>
+  <li>任务列表一次全部返回，没有做分页和关键字搜索，任务多了会变慢。</li>
+  <li>Session 存在本机内存里，服务重启后要重新登录，以后如果部署多台服务器需要放到 Redis 或改用 JWT。</li>
+  <li>前端引用的 Axios 是在线 CDN 地址，没网的时候页面打不开，需要下载到 static 目录里。</li>
+</ul>
+<p class="p">后面如果有时间，打算先给密码加密，加上分页搜索，再把项目部署到云服务器上。这次先保证功能都能跑通、会用统一格式返回结果，测试也只是手工测的，没有写自动化测试。</p>
+
+<h1 class="h1c" id="section-8">附：运行说明</h1>
+<p class="p">先在 MySQL 里建库建表，库名为 todo_db：</p>
+<pre class="code" data-lang="sql"><code>CREATE DATABASE IF NOT EXISTS todo_db DEFAULT CHARACTER SET utf8mb4;
+USE todo_db;
+CREATE TABLE `user` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `todo` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `status` tinyint NOT NULL DEFAULT 0,
+  `category_id` int DEFAULT NULL,
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `todo_id` (`user_id`),
+  KEY `idx_category_id` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE `category` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `name` varchar(50) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_category_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
+<p class="p">用 IDEA 打开项目，把 <code class="ic">application.yml</code> 里的数据库账号密码改成自己的，运行 <code class="ic">TodoApplication</code>，控制台出现 Started TodoApplication 就算启动成功。浏览器打开 <code class="ic">http://localhost:8080/login.html</code>，用 admin / 123456 登录，或者点“注册用户”新建一个账号。</p>
+
+</section>
+</body>
+</html>
