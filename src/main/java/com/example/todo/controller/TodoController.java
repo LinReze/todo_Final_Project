@@ -3,8 +3,8 @@ package com.example.todo.controller;
 import com.example.todo.common.Result;
 import com.example.todo.entity.Todo;
 import com.example.todo.entity.User;
-import com.example.todo.service.TodoService;
 import com.example.todo.service.CategoryService;
+import com.example.todo.service.TodoService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

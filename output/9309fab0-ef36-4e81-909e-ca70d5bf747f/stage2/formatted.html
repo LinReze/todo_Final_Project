@@ -262,15 +262,15 @@ p.cover-date {
     <tr>
       <td>
         <p class="ab-title">摘要</p>
-        <p class="p">这是一个用 Spring Boot + MyBatis-Plus + MySQL 做的个人待办事项管理小系统。用户可以注册、登录，登录后在页面上添加任务、修改状态、删除任务，也可以给任务分类、按状态和分类筛选，顶部会显示任务总数和完成率。</p>
-        <p class="p">前端是三个静态 HTML 页面，用 Axios 调后端接口；后端按 Controller、Service、Mapper 分层，登录状态用 Session 保存。项目代码在 IdeaProjects/todo 目录下，也上传到了 GitHub：https://github.com/LinReze/todo_Final_Project ，演示账号是 admin / 123456。</p>
+        <p class="p">我做的是一个个人待办管理的小系统，后端用了 Spring Boot + MyBatis-Plus + MySQL，前端是三个 HTML 页面。用户可以注册、登录，登录后能添加任务、改状态、删任务，也能给任务分类、按状态和分类筛选，页面顶部会显示任务总数和完成率。</p>
+        <p class="p">页面用 Axios 调后端接口，后端按 Controller、Service、Mapper 分了层，登录状态存在 Session 里。代码在 IdeaProjects/todo 目录下，GitHub 地址是 https://github.com/LinReze/todo_Final_Project ，演示账号 admin / 123456。</p>
       </td>
     </tr>
   </tbody>
 </table>
 
 <h1 class="h1c" id="section-1">1 项目简介</h1>
-<p class="p">平时学习、做事经常要记一些待办，用纸笔或手机备忘录记的问题是不太好按“做完了没有”来查看，也没办法分类统计。所以这次选了一个自己平时用得上的题目，做一个简单的网页版待办管理：一个账号管理自己的任务，别人看不到也改不了。</p>
+<p class="p">平时学习、做事经常要记一些待办，用纸笔或者手机备忘录记，时间长了不太好翻，也没法按分类统计。所以这次就选了个自己平时用得上的题目，做一个简单的网页版待办管理，一个账号只管自己的任务，别人看不到也改不了。</p>
 
 <h2 class="h2c" id="s1-1">1.1 主要功能</h2>
 <table class="tbl">
@@ -338,7 +338,7 @@ update.eq("user_id", userId).eq("category_id", id).set("category_id", null);
 todoMapper.update(null, update);</code></pre>
 
 <h2 class="h2c" id="s2-3">2.3 系统结构</h2>
-<p class="p">页面上所有的操作都通过 Axios 发请求到后端。请求先经过登录拦截器，没登录的直接返回失败；已登录的进入 Controller，Controller 接收参数、调用 Service，Service 里写业务规则并调用 Mapper 读写数据库，最后把结果包装成统一的 JSON 返回。各层代码大致如下分布：</p>
+<p class="p">页面上的操作都是通过 Axios 发请求到后端的。请求先过登录拦截器，没登录就直接返回失败；已经登录的进 Controller，Controller 收参数、调 Service，Service 里写业务规则，再调 Mapper 读写数据库，最后返回统一格式的 JSON。代码大概分成这些文件：</p>
 <pre class="code" data-lang="text"><code>src/main/java/com/example/todo
 ├── TodoApplication.java      启动类
 ├── common/Result.java        统一返回结构 code / msg / data
@@ -351,9 +351,9 @@ src/main/resources/static     login.html、register.html、index.html</code></pr
 
 <h2 class="h2c" id="s2-4">2.4 简单说明</h2>
 <ul class="list">
-  <li>登录状态用 Session 保存：登录成功后把用户对象放进 Session，浏览器靠一个 Cookie 记住会话；没有用 JWT。</li>
+  <li>登录状态用 Session 保存，登录成功把用户对象放进 Session，浏览器靠 Cookie 记住这次会话，没用 JWT。</li>
   <li>所有接口返回同一个格式：<code class="ic">code</code> 为 200 表示成功，400 表示失败，<code class="ic">msg</code> 放提示信息，<code class="ic">data</code> 放数据。</li>
-  <li>前端页面直接放在 Spring Boot 的 static 目录下，和后端同一个端口访问，所以不存在跨域问题。</li>
+  <li>前端页面就直接放在 Spring Boot 的 static 目录下，和后端同一个端口，所以没有跨域的问题。</li>
 </ul>
 
 <h1 class="h1c" id="section-3">3 数据库设计</h1>
@@ -410,10 +410,10 @@ src/main/resources/static     login.html、register.html、index.html</code></pr
 </table>
 
 <h2 class="h2c" id="s3-3">3.3 设计说明</h2>
-<p class="p">三张表之间没有建物理外键，而是用 <code class="ic">user_id</code>、<code class="ic">category_id</code> 关联，相关的一致性在业务层处理。给 <code class="ic">user_id</code> 建普通索引，是因为查询任务和分类时都带了“等于当前用户”的条件；<code class="ic">username</code> 建唯一索引，防止注册出同名账号。<code class="ic">create_time</code> 默认设为当前时间，新增任务时 Java 里也会赋值一次，数据库默认值只是兜底。</p>
+<p class="p">三张表之间没有建外键，是用 <code class="ic">user_id</code>、<code class="ic">category_id</code> 关联的，数据别改错靠代码里判断。给 <code class="ic">user_id</code> 建普通索引，是因为查任务和分类的时候都会带“等于当前用户”这个条件；<code class="ic">username</code> 建唯一索引是为了防止注册出同名账号。<code class="ic">create_time</code> 默认设为当前时间，新增任务时 Java 里也会赋一次值，数据库的默认值只是兜底。</p>
 
 <h1 class="h1c" id="section-4">4 接口说明</h1>
-<p class="p">接口都使用 JSON 交互，请求头带 <code class="ic">Content-Type: application/json</code>。返回统一为 <code class="ic">{"code":200 或 400, "msg":"提示", "data":数据}</code>。其中“需要登录”的接口由拦截器检查 Session，没登录会直接返回 <code class="ic">{"code":400,"msg":"请先登录！","data":null}</code>。</p>
+<p class="p">接口都使用 JSON 交互，请求头带 <code class="ic">Content-Type: application/json</code>。返回统一为 <code class="ic">{"code":200 或 400, "msg":"提示", "data":数据}</code>。标了“需要登录”的接口会由拦截器检查 Session，没登录会直接返回 <code class="ic">{"code":400,"msg":"请先登录！","data":null}</code>。</p>
 
 <table class="tbl">
   <caption>表 4-1 接口列表</caption>
@@ -476,7 +476,7 @@ DELETE /category/1
 响应  {"code":200,"msg":"删除成功","data":null}</code></pre>
 
 <h1 class="h1c" id="section-5">5 功能实现</h1>
-<p class="p">表 1-1 里列出的功能都已经实现，对应的代码分别在 LoginController、TodoController、CategoryController 以及它们的 Service 中。下面挑登录、任务、分类三块说一下主要逻辑，前端页面放在最后一小节。</p>
+<p class="p">表 1-1 里列的功能都做出来了，代码分别在 LoginController、TodoController、CategoryController 和它们对应的 Service 里。下面挑登录、任务、分类三块讲一下，前端页面放在最后一小节。</p>
 
 <h2 class="h2c" id="s5-1">5.1 登录和拦截器</h2>
 <p class="p">登录接口先按用户名和密码查 <code class="ic">user</code> 表，查不到就返回“用户名或密码错误”；查到后去掉密码，存到 Session 里：</p>
@@ -499,7 +499,7 @@ return Result.success("欢迎您", loginUser);</code></pre>
 }</code></pre>
 
 <h2 class="h2c" id="s5-2">5.2 任务的增删改查</h2>
-<p class="p">查询任务用 MyBatis-Plus 的 QueryWrapper 拼条件：固定加 <code class="ic">user_id = 当前用户</code>，status 和 categoryId 有值才继续追加，然后按状态升序、创建时间降序排序。这样保证每个人只能查到自己名下的任务。</p>
+<p class="p">查询任务用 MyBatis-Plus 的 QueryWrapper 拼条件：固定加上 <code class="ic">user_id = 当前用户</code>，status 和 categoryId 有值才加，排序是先按状态升序、再按创建时间倒序，这样每个人只能查到自己名下的任务。</p>
 <p class="p">修改任务的做法是“先查出来，再改，再存回去”：先按 id 查出原来的任务，如果查不到或者 <code class="ic">userId</code> 不是当前用户，直接返回 false；否则只把请求里传了的字段改到原对象上，最后更新。这样前端只传 status 时就不会把标题冲掉。</p>
 <pre class="code" data-lang="java"><code>public boolean update(Todo todo, Integer userId) {
     Todo old = todoMapper.selectById(todo.getId());
@@ -521,7 +521,7 @@ return Result.success("欢迎您", loginUser);</code></pre>
 <p class="p">删除也是同样的思路：先 <code class="ic">selectById</code> 查到记录并比对 userId，是自己的才调用 <code class="ic">deleteById</code>。新增任务时在 Controller 里直接把 <code class="ic">userId</code> 设成 Session 里的用户 id，状态设为 0，创建时间取当前时间。</p>
 
 <h2 class="h2c" id="s5-3">5.3 分类的删除</h2>
-<p class="p">删除分类之前要先把属于这个分类的任务的 <code class="ic">category_id</code> 改成空，不然这些任务会指向一个已经不存在的分类。这里用 MyBatis-Plus 的 UpdateWrapper 按条件批量更新，再删分类本身：</p>
+<p class="p">删除分类之前要先把属于这个分类的任务的 <code class="ic">category_id</code> 改成空，不然这些任务就指向一个不存在的分类了。这里用 MyBatis-Plus 的 UpdateWrapper 按条件批量更新，再删分类本身：</p>
 <pre class="code" data-lang="java"><code>Category old = categoryMapper.selectById(id);
 if (old == null || !old.getUserId().equals(userId)) {
     return false;
@@ -531,7 +531,7 @@ update.eq("user_id", userId).eq("category_id", id).set("category_id", null);
 todoMapper.update(null, update);
 categoryMapper.deleteById(id);
 return true;</code></pre>
-<p class="p">另外，给任务新增或修改分类时，Controller 里会先调 <code class="ic">categoryService.exists(categoryId, userId)</code> 确认这个分类是当前用户的，不是就返回“分类不存在”，避免通过改参数把任务挂到别人的分类上。</p>
+<p class="p">另外，给任务新增或修改分类时，Controller 里会先调 <code class="ic">categoryService.exists(categoryId, userId)</code> 确认这个分类是当前用户的，不是就返回“分类不存在”，不然改一下请求参数就能把任务挂到别人的分类下。</p>
 
 <h2 class="h2c" id="s5-4">5.4 前端页面</h2>
 <p class="p">前端只有三个页面：login.html、register.html、index.html。登录页和注册页都是表单加一个按钮，用 <code class="ic">axios.post('/login', {...})</code> 提交，返回 code 为 200 就跳转，否则把 msg 显示在按钮下面。</p>
@@ -603,7 +603,7 @@ CREATE TABLE `category` (
   KEY `idx_category_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;</code></pre>
 <p class="p">用 IDEA 打开项目，把 <code class="ic">application.yml</code> 里的数据库账号密码改成自己的，运行 <code class="ic">TodoApplication</code>，控制台出现 Started TodoApplication 就算启动成功。浏览器打开 <code class="ic">http://localhost:8080/login.html</code>，用 admin / 123456 登录，或者点“注册用户”新建一个账号。</p>
-<p class="p">项目源码仓库地址：<code class="ic">https://github.com/LinReze/todo_Final_Project</code>，可以用 git clone 拉到本地，或直接在网页上查看代码和提交记录。</p>
+<p class="p">源码放到了 GitHub：<code class="ic">https://github.com/LinReze/todo_Final_Project</code>，可以 git clone 下来，也可以直接在网页上看。</p>
 
 </section>
 </body>
